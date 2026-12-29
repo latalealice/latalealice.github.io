@@ -5,7 +5,7 @@ window.ALICE = {
   // 留空时只在本浏览器统计。上线后可填自己的 GoatCounter 站点代号。
   statistics: '',
   illustrations: [],
-  giscus: {repo:'latalealice/latalealice.github.io', repoId:'', category:'Announcements', categoryId:''},
+  giscus: {repo:'latalealice/latalealice.github.io', repoId:'R_kgDOLp25uA', category:'Announcements', categoryId:'DIC_kwDOLp25uM4DOrll'},
   tracks: [
     {name:"Reflets sur l’eau", description:"钢琴与大提琴", en:"Piano & cello", src:'alice-classic/assets/reflets.mp3'},
     {name:"En terrasse", description:"午后爵士", en:"Acoustic jazz", src:'alice-classic/assets/terrasse.mp3'}

@@ -61,18 +61,44 @@ function articleLinks(p){
  return `<section class="links"><div>${heading('文中提及','Referenced here','Liens')}${brief(links)}</div><div>${heading('提到本文','Backlinks','Échos')}${brief(back)}</div></section>`
 }
 function comments(term){
- const ready=cfg.giscus.repoId&&cfg.giscus.categoryId&&location.protocol==='https:';
- return ready?`<div class="comments" data-term="${esc(term)}"></div>`:
- `<div class="waiting">${ic('book',24)}<span>${t('评论暂未开放。','Comments are currently closed.')}</span></div>`
+ const ready=cfg.giscus.repoId&&cfg.giscus.categoryId&&location.origin==='https://'+cfg.github+'.github.io';
+ const path=term==='guestbook'?'/guestbook':'/post/'+activePost.slug;
+ const hub='https://github.com/'+cfg.giscus.repo+'/discussions';
+ const intro=t('使用 GitHub 账号即可公开留言。','Sign in with GitHub to leave a public comment.');
+ if(location.protocol!=='https:')return `<div class="waiting">${ic('book',24)}<a href="https://${cfg.github}.github.io/#${esc(path)}">${t('前往线上博客参与讨论','Join the discussion on the live blog')} ↗</a></div>`;
+ const start=hub+'/new?category=general&title='+encodeURIComponent(term==='guestbook'?'ALICE · 留言簿':'ALICE · '+activePost.title);
+ const link=ready?hub:start;
+ return `<div class="comments" data-term="${esc(term)}">
+  <p style="text-align:center;font-size:.94em;line-height:1.9;color:var(--muted)">${intro}
+   <a class="jump" target="_blank" rel="noopener noreferrer" href="${esc(link)}">${ready?t('查看讨论区','View discussions'):t('在 GitHub 留言','Comment on GitHub')} ↗</a>
+  </p>${ready?`<div class="giscus" id="${esc(path)}"></div>`:''}
+ </div>`;
 }
 function renderComments(){
- const box=$('.comments');
- if(!box)return;
+ const box=$('.comments'),container=$('.comments .giscus');
+ if(!container)return;
+ const origin='https://giscus.app',theme=doc.dataset.theme;
+ const frame=$('iframe.giscus-frame',container);
+ if(frame){
+  frame.contentWindow.postMessage({giscus:{setConfig:{theme}}},origin);
+  return;
+ }
+ if($('script',box))return;
+ // Keep the current hash route when readers return from GitHub sign-in.
+ const hash='#'+container.id;
+ let meta=$('meta[name="giscus:backlink"]');
+ if(!meta){meta=document.createElement('meta');meta.name='giscus:backlink';document.head.append(meta)}
+ meta.content=location.origin+location.pathname+hash;
  const el=document.createElement('script');
- el.src='https://giscus.app/client.js';
- const attrs={...cfg.giscus,mapping:'specific',term:'ALICE / '+box.dataset.term,strict:'1',reactionsEnabled:'1',inputPosition:'top',lang:lang==='zh'?'zh-CN':'en',theme:doc.dataset.theme,loading:'lazy'};
+ el.src=origin+'/client.js';
+ const attrs={...cfg.giscus,mapping:'specific',term:'ALICE / '+box.dataset.term,strict:'1',reactionsEnabled:'1',inputPosition:'top',lang:lang==='zh'?'zh-CN':'en',theme,loading:'lazy'};
  Object.assign(el.dataset,attrs);
- el.async=true;el.crossOrigin='anonymous';box.replaceChildren(el);
+ el.async=true;el.crossOrigin='anonymous';
+ el.onload=()=>{
+  if(container.isConnected&&!location.hash)history.replaceState(history.state,'',location.pathname+location.search+hash);
+ };
+ el.onerror=()=>{container.textContent=t('评论区加载失败，请通过上方链接访问。','Comments could not load. Use the link above.')};
+ box.append(el);
 }
 function article(p){
  const classic=['随笔','小说','读书笔记','文集','散文','诗歌','光影'].includes(p.category);
