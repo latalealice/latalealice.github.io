@@ -1,5 +1,5 @@
 ---
-permalink: /
+permalink: /academic/
 title: "À la recherche du temps perdu"
 author_profile: true
 redirect_from: 
