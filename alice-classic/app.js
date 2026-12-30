@@ -225,7 +225,7 @@ function companion(){
  $('.friend-face').setAttribute('aria-expanded',!bubble.hidden);
  if(bubble.hidden)return;
  const hi=[t('早安','Good morning'),t('午安','Hello'),t('傍晚好','Good evening'),t('夜深了','Hello, night owl')][daylight()];
- const words=!posts.length?t('欢迎来花园散步。','Welcome to the garden.'):activePost?t('读到喜欢的段落，记得在页边留一笔。','Leave a note by your favorite lines.'):section==='garden'?t('点一颗星，看看它和谁相连。','Pick a star and see where it leads.'):t('要不要随手翻开一页？','Shall we pick a page?');
+ const words=!posts.length?t('欢迎来花园散步。','Welcome to the garden.'):activePost?t('读到喜欢的段落，记得在页边留一笔。','Leave a note by your favorite lines.'):section==='garden'?t('选一朵花，看看它和谁相连。','Pick a flower and see where it leads.'):t('要不要随手翻开一页？','Shall we pick a page?');
  bubble.innerHTML=button('companion',t('收起','Close'),ic('close',14),'x')+`<p>${hi}${t('，','! ')}${words}</p>${travel()} ${button('companion-toggle',t('隐藏陪伴','Hide companion'),t('隐藏','Hide'),'hide')}`;
 }
 function playTrack(index){

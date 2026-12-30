@@ -35,7 +35,7 @@ function homeView(){
  const parts=[];
  if(latest.length)parts.push(`<section>${heading('最近的文字','Latest writing','Écrits',jump('posts',t('全部文章','All posts')))}${cards(latest)}</section>`);
  parts.push(intro());
- if(posts.length>1)parts.push(`<section>${heading('记忆花园','Memory garden','Le Jardin',jump('garden',t('完整图谱','Full map')))}<div id="map" class="compact"></div></section>`);
+ if(posts.length>1)parts.push(`<section>${heading('知识花园','Knowledge garden','Le Jardin',jump('garden',t('完整图谱','Full map')))}<div id="map" class="compact"></div></section>`);
  if(!posts.length)parts.push(`<section style="padding-bottom:72px">${heading('四季','Four Seasons','Les saisons',jump('gallery',pick('gallery')))}${gallery()}</section>`);
  if(posts.some(p=>p.category==='碎片'||p.demo)||cfg.fragments.length)parts.push(`<section class="last">${heading('时间碎片','Moments','Fragments',jump('fragments',t('所有碎片','All moments')))}${fragmentList(3)}</section>`);
  if(posts.length>1)parts.push(`<div class="wander">${travel()}</div>`);
@@ -172,10 +172,10 @@ function bookend(p){
   const caption=q?q.title:p.note?t('书房','Library'):t('全部文章','All posts');
   return `<a class="turn-page ${side}" href="${target}"><span>${back?ic('return',17):''} ${label} ${back?'':ic('arrow',17)}</span><strong>${esc(caption)}</strong></a>`
  }
- const picks=relatedTo(p,prev,next);
+
  return `<section id="continue-reading" class="further">
  <div class="page-turns">${leaf(prev,true)}${leaf(next,false)}</div>
- ${picks.length?heading('延伸阅读','Read next','À lire aussi')+'<div class="also-read">'+picks.map(q=>`<a href="${href(q)}">${img(q.cover,'','loading="lazy"')}<div><time>${simpleDate(q)}</time><strong>${esc(q.title)}</strong></div>${ic('arrow',17)}</a>`).join('')+'</div>':''}
+ ${gardenArticle(p)}
  </section>`;
 }
 function relatedTo(p,prev,next){
@@ -255,7 +255,7 @@ function lightbox(i){
 function about(){
  return `<div class="biography"><div class="portrait">${img('alice','ALICE')}</div><h2>ALICE</h2>
  <p>${t('欢迎来到《追忆似水年华》。这座花园里有书页边的笔记、还在生长的故事，也有从日常生活中拾来的问题。','Welcome to In Search of Lost Time. This garden holds notes from the margins of books, growing stories, and questions gathered from everyday life.')}</p>
- <p>${posts.length?t('点开花园里的一处圆点，就能沿着文字之间的连线，从一个念头走向另一个。','Pick a dot on the garden map and follow the lines from one thought to the next.'):jump('gallery',t('逛逛四季相册','Explore the four seasons'))}</p>
+ <p>${posts.length?t('在知识花园里选一朵花，就能沿着人物、主题和书目寻找下一篇。','Select a flower in the garden to follow characters, subjects and books.'):jump('gallery',t('逛逛四季相册','Explore the four seasons'))}</p>
  <div class="about-links"><a href="${oldHome}">${pick("academic")} ${ic("arrow",16)}</a><a href="https://github.com/${cfg.github}" target="_blank" rel="noopener">GitHub ↗</a><a href="https://latalealice.github.io/feed.xml" target="_blank" rel="noopener">RSS ${ic('rss',15)}</a>${jump('guestbook',pick('guestbook'))}</div>
  </div>`;
 }
@@ -275,7 +275,7 @@ function page(key){
  switch (key){
    case 'posts':return digPage(key)+'<div id="catalogue">'+catalogue()+'</div>';
    case 'archive':return digPage(key)+'<div class="archive-home">'+jump('posts',t('全部文章','All posts'))+'</div>'+archives();
-   case 'garden':return posts.length?pageHead(key,t('点击圆点阅读文章，沿连线寻找有共同主题或人物的篇章。','Open a dot to read. Follow the lines to discover shared themes and characters.'))+`<div id="map"></div>${posts.length>1?'<div class="wander">'+travel()+'</div>':''}`:pageHead(key)+empty();
+   case 'garden':return '<div id="map" class="knowledge"></div>';
    case 'gallery':return pageHead(key)+gallery();
    case 'fragments':return pageHead(key)+'<section class="fragments">'+fragmentList()+'</section>';
    case 'friends':return pageHead(key)+`<div class="narrow">${cfg.friends.length?cfg.friends.map(x=>`<a class="friend" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.name)} ↗<p>${esc(x.note)}</p></a>`).join(''):`<p class="quiet">${t('还没有收录友链。欢迎到留言簿留下你的博客地址。','No links yet. Leave your blog in the guestbook.')}</p><div class="wander">${jump('guestbook',pick('guestbook'))}</div>`}</div>`;
