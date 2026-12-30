@@ -106,6 +106,7 @@ sitemap: false
     <summary type="text">从中学时的同窗旧事，到临近除夕时邻里的一场告别，写下记忆中那些渐渐远去的人。</summary>
   </entry>
 {% else %}
+{% if item.collection == 'posts' %}
   <entry>
     <id>{{ item.id | absolute_url | xml_escape }}</id>
     <title>{{ item.title | xml_escape }}</title>
@@ -114,6 +115,7 @@ sitemap: false
     <updated>{{ item.last_modified_at | default: item.date | date_to_xmlschema }}</updated>
     <summary type="text">{{ item.excerpt | default: item.content | strip_html | normalize_whitespace | truncate: 200 | xml_escape }}</summary>
   </entry>
+{% endif %}
 {% endcase %}
 {% endfor %}
 </feed>
