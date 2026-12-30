@@ -1,5 +1,6 @@
 ---
-layout: archive
+layout: alice-reader
+alice_entry: "/books"
 title: "笔记"
 permalink: /publications/
 author_profile: true

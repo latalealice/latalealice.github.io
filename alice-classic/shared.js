@@ -43,10 +43,10 @@ let chosen=null, period=null;
 const current=()=>chosen??seasonNow();
 const phase=()=>period??daylight();
 const pick=(key)=>t(...names[key]);
-const art=key=>'alice-classic/assets/'+key+'.webp';
+const art=key=>'/alice-classic/assets/'+key+'.webp';
 const pictures=()=>seasons.map(s=>({src:art(s[0]),title:s[4],en:s[5],fr:s[3]})).concat(cfg.album);
 const img=(key,alt='',extra='')=>`<img src="${esc(art(key))}" alt="${esc(alt)}" ${extra}>`;
-const href=p=>p.original||'#/post/'+p.slug;
+const href=p=>p.canonical||p.original||'#/post/'+p.slug;
 const icons={
  search:'<circle cx="10.4" cy="10.4" r="7.6"/><path d="m16 16 6 6"/>',
  moon:'<path d="M21.2 14.5a9.4 9.4 0 0 1-11.7-11.7 9.5 9.5 0 1 0 11.7 11.7Z"/>',
@@ -81,7 +81,7 @@ const cnFr=(title,fr)=>`<span>${title}</span><i lang="fr">${fr}</i>`;
 const navKeys=['home','garden','posts','books','archive','academic','more'];
 const extras=['about','fiction','film','gallery','fragments','friends','guestbook',...(posts.length?['random']:[])];
 const navigation=key=>cnFr(pick(key)+(key==='more'?ic('down',12):''),names[key][2]);
-const bySlug=slug=>posts.find(p=>p.slug===slug);
+const bySlug=slug=>posts.find(p=>p.slug===slug)||readingNotes.find(p=>p.slug===slug);
 const uniq=a=>[...new Set(a)];
 const simpleDate=p=>p.date.replaceAll('-','.');
 function demoMark(p){return p.demo?`<span class="demo">${t('示例','Sample')}</span>`:''}

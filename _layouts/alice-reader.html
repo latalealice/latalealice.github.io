@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <base href="/">
+  <link rel="canonical" href="https://latalealice.github.io{{ page.url | escape }}">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f8f5ee">
+  <meta name="description" content="ALICE 的数字花园。写给记忆、书页与四季的随笔、小说、读书笔记与技术札记。">
+  <title>{{ page.title | escape }} · ALICE</title>
+  <link rel="alternate" type="application/atom+xml" title="ALICE" href="/feed.xml">
+  <link rel="icon" href="/alice-classic/assets/monogram.svg">
+  <link rel="stylesheet" href="/alice-classic/vendor/posts.css">
+  <link rel="stylesheet" href="/alice-classic/style.css">
+  <link rel="stylesheet" href="/alice-classic/garden.css">
+  <link rel="stylesheet" href="/alice-classic/pages.css">
+  <link rel="stylesheet" href="/alice-classic/reader.css?v=reader1">
+  <script defer src="/alice-classic/config.js?v=reader1"></script>
+  <script defer src="/alice-classic/data.js?v=reader1"></script>
+  <script defer src="/alice-classic/archive-index.js?v=reader1"></script>
+  <script defer src="/alice-classic/garden.js?v=reader1"></script>
+  <script defer src="/alice-classic/shared.js?v=reader1"></script>
+  <script defer src="/alice-classic/pages.js?v=reader1"></script>
+  <script defer src="/alice-classic/app.js?v=reader1"></script>
+</head>
+<body data-entry="{{ page.alice_entry | escape }}">
+  <header id="header"></header>
+  <div id="progress"></div>
+  <main id="main" tabindex="-1"><article class="wrap fallback">
+    <nav><a href="/">ALICE</a> · <a href="/year-archive/">文章</a> · <a href="/publications/">书房</a></nav>
+    <h1>{{ page.title | escape }}</h1>
+    {{ content }}
+  </article></main>
+  <footer id="footer"></footer>
+  <div id="player"></div>
+  <audio id="audio" preload="none"></audio>
+  <aside id="companion"></aside>
+  <dialog id="dialog"></dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>

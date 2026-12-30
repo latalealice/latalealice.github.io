@@ -22,9 +22,9 @@ function menuLink(key){
  return key==='random'?button('random',pick(key),navigation(key),'entry'):`<a class="entry" href="#/${key==='home'?'':key}">${navigation(key)}</a>`
 }
 function drawHeader(){
- const primary=section==='post'?'posts':extras.includes(section)?'more':section;
+ const primary=section==='post'?(activePost?.note?'books':'posts'):extras.includes(section)?'more':section;
  const nav=navKeys.map(key=>{
-  if(key==='academic')return `<a class="mainlink" href="${oldHome}">${navigation(key)}</a>`;
+  if(key==='academic')return `<a class="mainlink" ${primary==="academic"?'aria-current="page"':""} href="${oldHome}">${navigation(key)}</a>`;
   const current=key===primary?'aria-current="page"':'';
   return key==='more'?`<div class="more">${button('more',pick('more'),navigation(key),'mainlink',current+' aria-expanded="false" aria-controls="more-list"')}<div id="more-list" hidden>${extras.map(menuLink).join('')}</div></div>`:`<a class="mainlink" ${current} href="#/${key==='home'?'':key}">${navigation(key)}</a>`;
  }).join('');
@@ -35,14 +35,14 @@ function drawHeader(){
  ${button('language',t('English interface','中文界面'),t('EN','中'),'lang')}
  ${button('menu',t('菜单','Menu'),ic('menu',24),'mobile icon')}
  </div>`;
- menuOpen=false;
+ menuOpen=false;readerHeader();
 }
 function drawFooter(){
  const hidden=read('companion')==='hidden';
  $('#footer').innerHTML=`<div class="footer-inner wrap">
  <div>${logo()}<span>© ${new Date().getFullYear()} ALICE</span></div>
  <div class="footlinks"><a href="#/friends">${pick('friends')}</a><a href="#/guestbook">${pick('guestbook')}</a>
- <a href="feed.xml">RSS ${ic('rss',14)}</a><a href="https://github.com/${cfg.github}" target="_blank" rel="noopener">GitHub ↗</a>
+ <a href="https://latalealice.github.io/feed.xml" target="_blank" rel="noopener">RSS ${ic('rss',14)}</a><a href="https://github.com/${cfg.github}" target="_blank" rel="noopener">GitHub ↗</a>
  <button data-act="companion-toggle" class="companion-link">${hidden?t('唤回陪伴','Show companion'):t('隐藏陪伴','Hide companion')}</button>
  ${button('top',t('回到顶部','Back to top'),ic('up',20))}</div></div>
  <div class="visits">${t('此浏览器累计阅读','Reads in this browser')} · ${Number(read('visits'))||1}</div>`;
@@ -71,7 +71,7 @@ function search(){
  const input=$('input',dialog);
  function update(){
   const key=input.value.trim().toLowerCase();
-  const hits=posts.filter(p=>[p.title,p.text,p.category,...p.tags,p.excerpt].join(' ').toLowerCase().includes(key));
+  const hits=[...posts,...readingNotes].filter(p=>[p.title,p.text,p.category,...p.tags,p.excerpt].join(' ').toLowerCase().includes(key));
   $('.found').innerHTML=hits.map(p=>{
    const i=key?p.text.toLowerCase().indexOf(key):-1;
    const start=Math.max(i-24,0);
@@ -135,12 +135,10 @@ function onScroll(){
  document.body.classList.toggle('on-art',!!h&&scrollY<h.offsetHeight-105);
  if(h&&!film.matches&&scrollY<h.offsetHeight+100)$('.landscape').style.transform='translate3d(0,'+scrollY*.19+'px,0)';
  const body=$('.body-text');
- const amount=body?Math.max(0,Math.min(100,100*(innerHeight-body.getBoundingClientRect().top)/body.offsetHeight)):0;
+ const end=body?body.getBoundingClientRect().bottom+scrollY-innerHeight:0;
+ const amount=body?Math.min(100,Math.max(0,100*scrollY/Math.max(1,end))):0;
  $('#progress').style.width=amount+'%';
- if(body){
-  const current=$$('.body-text [id]').filter(node=>node.getBoundingClientRect().top<innerHeight*.4).at(-1);
-  $$('[data-act="toc"]').forEach(btn=>btn.classList.toggle('here',current?.id===btn.dataset.id));
- }
+ if(body)markSection();
 }
 function collapsePlayer(){playerOpen=false;dock.classList.remove('open');$('.track')?.setAttribute('aria-expanded','false')}
 function openRandom(){
@@ -152,11 +150,14 @@ function openRandom(){
 function handleAction(btn){
  const {act,id,kind,name}=btn.dataset,i=Number(btn.dataset.i);
  switch(act){
-  case 'menu':modal('<div class="mobile-links">'+[...navKeys.slice(0,-1),...extras].map(menuLink).join('')+'</div>','mobile-sheet',t('菜单','Menu'));break;
+  case 'menu':mobileSheet();break;
+  case 'outline':switchTOC();break;
+  case 'reader-search':dialog.close();search();break;
+  case 'reader-music':dialog.close();$('.header-player').click();break;
   case 'more':menuOpen=!menuOpen;$('#more-list').hidden=!menuOpen;btn.setAttribute('aria-expanded',menuOpen);break;
   case 'theme':
    doc.dataset.theme=doc.dataset.theme==='dark'?'light':'dark';save('theme',doc.dataset.theme);drawHeader();renderComments();break;
-  case 'language':lang=lang==='zh'?'en':'zh';save('lang',lang);buildPage(true);break;
+  case 'language':dialog.close();lang=lang==='zh'?'en':'zh';save('lang',lang);buildPage(true);break;
   case 'explore':scrollToItem($('.home-content'));break;
   case 'top':window.scrollTo({top:0,behavior:film.matches?'instant':'smooth'});break;
   case 'prev':case 'next':chosen=(current()+(act==='next'?1:3))%4;drawLight();break;
@@ -167,8 +168,8 @@ function handleAction(btn){
   case 'search':search();break;
   case 'random':openRandom();break;
   case 'close':dialog.close();break;
-  case 'toc':scrollToItem(document.getElementById(id));break;
-  case 'smaller':case 'larger':readingSize=Math.max(15,Math.min(25,readingSize+(act==='larger'?1:-1)));doc.style.setProperty('--reading',readingSize+'px');save('size',readingSize);break;
+  case 'toc':goReadingPart(id);break;
+  case 'smaller':case 'larger':readingSize=Math.max(15,Math.min(25,readingSize+(act==='larger'?1:-1)));doc.style.setProperty('--reading',readingSize+'px');save('size',readingSize);for(const e of $$('.reading-tools [role=status]'))e.textContent=readingSize+' px';onScroll();break;
   case 'filter':
    if(kind==='category')filters.tag='';
    filters[kind]=filters[kind]===name?'':name;
@@ -190,7 +191,7 @@ document.addEventListener('click',e=>{
  if(!e.target.closest('#companion')&&!$('.bubble').hidden)companion();
  if(a&&a.getAttribute('href')?.startsWith('#/')){
   dialog.close();
-  if(a.hash===location.hash||(location.hash===''&&a.hash==='#/')){e.preventDefault();buildPage()}
+  if(a.pathname===location.pathname&&(a.hash===location.hash||(location.hash===''&&a.hash==='#/'))){e.preventDefault();buildPage()}
  }
  if(btn)handleAction(btn);
  if(e.target===dialog){const bounds=dialog.getBoundingClientRect();if(e.clientX<bounds.left||e.clientX>bounds.right||e.clientY<bounds.top||e.clientY>bounds.bottom)dialog.close()}
@@ -212,14 +213,9 @@ setInterval(()=>{
  if(Date.now()>=remindAt){toast(t('读了半小时，抬头看看远处吧。','A half hour of reading. Rest your eyes for a moment.'));remindAt=Date.now()+1800000}
 },60000);
 if('scrollRestoration' in history)history.scrollRestoration='manual';
+
 buildPage();
-// The offline preview does not send browsing data. Count only published page paths.
-if(location.hostname===cfg.github+'.github.io' && location.protocol==='https:' && /^[a-z0-9-]+$/.test(cfg.statistics)){
- window.goatcounter={no_onload:true};
- const counter=document.createElement('script');
- const measure=()=>window.goatcounter.count?.({path:activePost?'/post/'+activePost.slug:section==='home'?'/':Object.hasOwn(names,section)?'/'+section:'/404'});
- counter.dataset.goatcounter='https://'+cfg.statistics+'.goatcounter.com/count';
- counter.src='https://gc.zgo.at/count.js';
- counter.onload=()=>{measure();window.addEventListener('hashchange',measure)};
- document.head.append(counter);
+if(activePost&&location.hash&&!location.hash.startsWith('#/')){
+ const id=location.hash==='#comments'?'responses':location.hash.slice(1);
+ requestAnimationFrame(()=>scrollToItem(document.getElementById(id)));
 }

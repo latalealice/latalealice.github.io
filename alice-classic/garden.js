@@ -121,7 +121,7 @@
     const nodes = posts.map((post, i) => {
       const stage = stages.includes(post.stage) ? post.stage : 'seed';
       const link = svg('a', view, {
-        href:post.original || '#/post/' + encodeURIComponent(post.slug),
+        href:post.canonical || post.original || '#/post/' + encodeURIComponent(post.slug),
         'data-i':i, 'data-growth':stage, class:'ag-node', tabindex:0, draggable:'false'
       });
       const title = svg('title', link);
