@@ -1,0 +1,32 @@
+/* Inherit the reading page's paper, ink and contrast in both colour schemes. */
+.alice-talk{max-width:100%;min-width:0;font:15px/1.8 var(--serif);color:var(--ink);letter-spacing:.02em}
+.alice-talk p{margin:0;color:var(--muted);overflow-wrap:anywhere}
+.alice-talk .at-controls,.alice-talk .at-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px}
+.alice-talk .at-controls{margin-top:5px}
+.alice-talk :is(button,a){min-height:40px;font:inherit;line-height:1.6;color:var(--accent);display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.alice-talk :is(button:not(:disabled),a):hover{text-decoration:underline;text-underline-offset:4px}
+.alice-talk .at-toggle::before{content:"+";margin-right:.42em;font:20px/1 var(--serif);width:12px}
+.alice-talk .at-toggle[aria-expanded=true]::before{content:"−"}
+.alice-talk .at-thread{margin-left:auto}
+.alice-talk .at-panel{margin:8px 0 0;padding:16px;border:1px solid var(--line);background:var(--surface);border-radius:8px}
+.alice-talk .at-draft{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;resize:vertical;min-height:104px;font:16px/1.75 var(--serif);padding:10px 12px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:4px}
+.alice-talk .at-draft::placeholder{color:var(--muted);opacity:1}
+.alice-talk .at-draft:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.alice-talk .at-help,.alice-talk .at-status{font-size:14px;line-height:1.7}
+.alice-talk .at-help{margin:10px 0}
+.alice-talk .at-status{margin-right:auto;color:var(--green)}
+.alice-talk .at-copy{background:var(--accent);color:var(--paper);border-radius:4px;padding:4px 14px}
+.alice-talk button:disabled{opacity:.55;cursor:default}
+@media(max-width:540px){
+ .alice-talk .at-panel{padding:12px}
+ .alice-talk .at-controls,.alice-talk .at-actions{column-gap:14px}
+ .alice-talk .at-thread{margin:0}
+ .alice-talk .at-status:not(:empty){flex-basis:100%}
+ .alice-talk .at-clear{margin-left:auto}
+ .alice-talk :is(button,a){min-height:44px}
+}
+
+.edition-count[hidden],.edition-privacy[hidden]{display:none!important}
+.visits .edition-option{background:transparent;padding:.25em .5em;color:inherit;border-bottom:1px dotted currentColor;font-size:inherit;cursor:pointer}
+.visits .edition-privacy:not([hidden]){display:block;line-height:2;margin:.5em auto;max-width:42em}
+.body-text img{max-width:100%;height:auto}

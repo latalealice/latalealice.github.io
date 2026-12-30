@@ -210,7 +210,15 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://latalealice.github.io/publication/2025-04-13-Pytorch#article","mainEntityOfPage":"https://latalealice.github.io/publication/2025-04-13-Pytorch","url":"https://latalealice.github.io/publication/2025-04-13-Pytorch","headline":"Machine Learning With Pytorch","description":"记录 Windows 下的 PyTorch 环境配置过程，从 CUDA 和 Anaconda 的安装，到在 PyCharm 中选用对应的 Python 环境。","datePublished":"2025-04-13","dateModified":"2025-05-10","author":{"@type":"Person","name":"ALICE","url":"https://latalealice.github.io/"},"publisher":{"@type":"Person","name":"ALICE","url":"https://latalealice.github.io/"},"articleSection":"学习笔记","keywords":["学习笔记","机器学习","Python","PyTorch","CUDA"],"isPartOf":{"@type":"Blog","@id":"https://latalealice.github.io/#blog","name":"À la recherche du temps perdu","url":"https://latalealice.github.io/","description":"ALICE 的个人博客《追忆似水年华》。从校园故事和故乡随笔读起，走进四卷小说、数学与物理笔记和机器学习手记。","author":{"@type":"Person","name":"ALICE","url":"https://latalealice.github.io/"}},"inLanguage":"zh-CN","image":{"@type":"ImageObject","url":"https://latalealice.github.io/alice-classic/share/note-pytorch.jpg","width":1200,"height":630}}</script>
 {% else %}
   <link rel="canonical" href="https://latalealice.github.io{{ page.url | escape }}">
+  {% if page.alice_studio %}
+  <meta name="description" content="{{ page.excerpt | strip_html | normalize_whitespace | escape }}">
+  <meta property="og:title" content="{{ page.title | escape }} · ALICE">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://latalealice.github.io{{ page.url | escape }}">
+  <meta property="og:image" content="https://latalealice.github.io/alice-classic/paintings/{{ page.cover | escape }}.webp">
+  {% else %}
   <meta name="description" content="ALICE 的文章、创作、学习笔记和学术资料。">
+  {% endif %}
   <title>{{ page.title | escape }} · ALICE</title>
   <link rel="alternate" type="application/atom+xml" title="À la recherche du temps perdu · ALICE" href="/feed.xml">
 {% endcase %}
@@ -226,7 +234,9 @@
   <script defer src="/alice-classic/config.js?v=light-e500a4ce47"></script>
   <script defer src="/alice-classic/data.js?v=light-e500a4ce47"></script>
   <script defer src="/alice-classic/archive-index.js?v=light-e500a4ce47"></script>
-  <script defer src="/alice-classic/light-reader.js?v=light-e500a4ce47"></script>
+  <link rel="stylesheet" href="/alice-classic/edition5.css?v=studio-aeb6695d4">
+  <script defer src="/alice-classic/writing.js?v=studio-aeb6695d4"></script>
+  <script defer src="/alice-classic/edition5.js?v=studio-aeb6695d4"></script>
 </head>
 <body data-entry="{{ page.alice_entry | escape }}">
   <header id="header"></header>
@@ -234,7 +244,7 @@
   <main id="main" tabindex="-1"><article class="wrap fallback">
     <nav><a href="/">ALICE</a> · <a href="/year-archive/">文章</a> · <a href="/publications/">书房</a></nav>
     <h1>{{ page.title | escape }}</h1>
-    {{ content }}
+    {% if page.alice_studio %}<div id="studio-content">{{ content }}</div>{% else %}{{ content }}{% endif %}
   </article></main>
   <footer id="footer"></footer>
   <div id="player"></div>
