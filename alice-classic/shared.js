@@ -32,7 +32,7 @@ const quotes=[
  ['记忆是时间开出的花。','Memories are the flowers of time.']
 ];
 const stageName=s=>({seed:t('幼苗','Seed'),sprout:t('生长中','Growing'),tree:t('常青树','Evergreen')})[s];
-const category=c=> t(c,({原站博文:'Original posts',读书笔记:'Reading',随笔:'Essays',小说:'Fiction',光影:'Cinema',科研笔记:'Research',技术:'Code',碎片:'Fragments'})[c]||c);
+const category=c=> t(c,({故事:'Stories',学习笔记:'Study notes',读书笔记:'Reading',随笔:'Essays',小说:'Fiction',光影:'Cinema',科研笔记:'Research',技术:'Code',碎片:'Fragments'})[c]||c);
 function seasonNow(){return Math.floor(((new Date().getMonth()+10)%12)/3)}
 function daylight(){
  const h=new Date().getHours();
@@ -78,9 +78,12 @@ function botanica(){
 }
 const logo=()=>`<a class="logo" href="#/" aria-label="ALICE · ${pick('home')}">Alice</a>`;
 const cnFr=(title,fr)=>`<span>${title}</span><i lang="fr">${fr}</i>`;
-const navKeys=['home','garden','posts','books','archive','academic','more'];
-const extras=['about','fiction','film','gallery','fragments','friends','guestbook',...(posts.length?['random']:[])];
-const navigation=key=>cnFr(pick(key)+(key==='more'?ic('down',12):''),names[key][2]);
+const navKeys=['home','posts','fiction','books','garden','about','more'];
+const extras=['guestbook','gallery','academic',...(posts.length?['random']:[]),
+ ...(cfg.fragments.length||posts.some(p=>p.category==='碎片')?['fragments']:[]),
+ ...(cfg.friends.length?['friends']:[]),
+ ...(posts.some(p=>['光影','影评','观影记录'].includes(p.category))?['film']:[])];
+const navigation=key=>key==='more'?ic('dots',24):cnFr(pick(key),names[key][2]);
 const bySlug=slug=>posts.find(p=>p.slug===slug)||readingNotes.find(p=>p.slug===slug);
 const uniq=a=>[...new Set(a)];
 const simpleDate=p=>p.date.replaceAll('-','.');

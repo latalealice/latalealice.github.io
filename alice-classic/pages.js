@@ -9,7 +9,7 @@ function hero(){
    ${botanica()}
    <h1 lang="fr">À la recherche <em>du temps perdu</em></h1>
    <div class="translation"><span>${t('追忆似水年华','In Search of Lost Time')}</span></div>
-   <p id="quote">${t(...quotes[current()])}</p>
+   <p id="quote">${t(...quotes[current()])}</p>${homeShortcuts()}
   </div>
   ${button('explore',t('向下探索','Explore'),`<i>Découvrir</i><svg width="22" height="35" viewBox="0 0 22 35" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M11 0v33M5 26l6 7 6-7"/></svg>`,'discover')}
   <div class="weather"></div>
@@ -32,26 +32,16 @@ function fragmentList(max=Infinity){
 }
 function homeView(){
  const latest=posts.filter(p=>p.category!=='碎片').slice(0,3);
- const parts=[intro()];
+ const parts=[];
  if(latest.length)parts.push(`<section>${heading('最近的文字','Latest writing','Écrits',jump('posts',t('全部文章','All posts')))}${cards(latest)}</section>`);
+ parts.push(intro());
  if(posts.length>1)parts.push(`<section>${heading('记忆花园','Memory garden','Le Jardin',jump('garden',t('完整图谱','Full map')))}<div id="map" class="compact"></div></section>`);
  if(!posts.length)parts.push(`<section style="padding-bottom:72px">${heading('四季','Four Seasons','Les saisons',jump('gallery',pick('gallery')))}${gallery()}</section>`);
  if(posts.some(p=>p.category==='碎片'||p.demo)||cfg.fragments.length)parts.push(`<section class="last">${heading('时间碎片','Moments','Fragments',jump('fragments',t('所有碎片','All moments')))}${fragmentList(3)}</section>`);
  if(posts.length>1)parts.push(`<div class="wander">${travel()}</div>`);
  return hero()+'<div class="wrap home-content">'+parts.join('')+'</div>';
 }
-function catalogue(){
- if(!posts.length)return empty();
- const cats=uniq(posts.map(p=>p.category));
- const list=posts.filter(p=>(!filters.category||p.category===filters.category));
- const tags=uniq(list.flatMap(p=>p.tags));
- const results=list.filter(p=>!filters.tag||p.tags.includes(filters.tag));
- function option(kind,name,label){
-   return `<button class="filter" data-act="filter" data-kind="${kind}" data-name="${esc(name)}" aria-pressed="${filters[kind]===name}">${esc(label)}</button>`
- }
- return `<div class="filterbar">${option('category','',t('全部','All'))}${cats.map(c=>option('category',c,category(c))).join('')}</div>
- <div class="tagbar">${tags.map(tag=>option('tag',tag,'# '+tag)).join('')}</div>${cards(results)}`
-}
+function catalogue(){return journalShelf()}
 function archives(){
  return uniq(posts.map(p=>p.date.slice(0,4))).map(year=>`<div class="year"><h2>${year}</h2><div>${brief(posts.filter(p=>p.date.startsWith(year)))}</div></div>`).join('')||empty()
 }
@@ -195,7 +185,7 @@ function relatedTo(p,prev,next){
  return uniq(all).filter(q=>q&&q!==p&&q!==prev&&q!==next).slice(0,3)
 }
 function article(p){
- const bodyLabel=p.note?t('学习笔记','Study notes'):p.tags.includes('追忆似水年华')?t('追忆似水年华','In Search of Lost Time'):p.english?t('机器学习','Machine learning'):p.archive?t('博文','Essays'):category(p.category);
+ const bodyLabel=p.note?t('学习笔记','Study notes'):p.tags.includes('追忆似水年华')?t('追忆似水年华','In Search of Lost Time'):p.english?t('机器学习','Machine learning'):category(p.category);
  const collection=p.note?'Carnet':p.english?'Études':p.archive?'Écrits':'Journal';
  const epigraph=p.epigraph?`<p class="epigraph">${esc(p.epigraph)}</p>`:'';
  const length=t('约 '+Math.max(1,Math.ceil(p.words/(p.english?200:300)))+' 分钟',''+Math.max(1,Math.ceil(p.words/(p.english?200:300)))+' min');
@@ -222,6 +212,7 @@ function article(p){
    <div class="read-column">
     <section class="body-text ${p.english?'english':p.note?'technical':'literary'}" id="start-reading" ${p.english?'lang="en"':''}>
      ${epigraph}${p.html}${source}<div class="fin">${botanica()}</div>
+     ${p.note?'':'<div class="story-tags">'+p.tags.map(k=>'<a href="#/posts/tag/'+encodeURIComponent(k)+'"># '+esc(k)+'</a>').join('')+'</div>'}
     </section>
     ${bookend(p)}
     <section id="responses">${heading('评论','Discussion','Commentaires')}${comments(p.canonical||'post-'+p.slug)}</section>
@@ -239,7 +230,7 @@ function notesList(){
  ${readingNotes.slice().reverse().map(q=>`<a href="${href(q)}" class="row"><time>${simpleDate(q)}</time><span>${esc(q.title)}</span>${ic('arrow',18)}</a>`).join('')}</div>`
 }
 function academic(){
- const docs=list=>list.map(([title,url])=>`<a href="${oldSite+url}" target="_blank" rel="noopener noreferrer" class="friend archive-doc"><span>${esc(title)}</span><small>PDF ↗</small></a>`).join('');
+ const docs=list=>list.map(([title,url])=>`<a href="${esc(volumes.find(v=>url.endsWith("/"+v.key+".pdf"))?.url||oldSite+url)}" target="_blank" rel="noopener noreferrer" class="friend archive-doc"><span>${esc(title)}</span><small>PDF ↗</small></a>`).join('');
  return `<div class="academic-page">${pageHead('academic')}
  <nav class="academic-nav">${jump('posts',t('全部文章','All posts'))}${jump('books',pick('books'))}${jump('fiction',pick('fiction'))}
  <a href="${oldSite}/cv/" target="_blank" rel="noopener noreferrer">${t('简介','CV')} ↗</a>
@@ -265,7 +256,7 @@ function about(){
  return `<div class="biography"><div class="portrait">${img('alice','ALICE')}</div><h2>ALICE</h2>
  <p>${t('欢迎来到《追忆似水年华》。这座花园里有书页边的笔记、还在生长的故事，也有从日常生活中拾来的问题。','Welcome to In Search of Lost Time. This garden holds notes from the margins of books, growing stories, and questions gathered from everyday life.')}</p>
  <p>${posts.length?t('点开花园里的一处圆点，就能沿着文字之间的连线，从一个念头走向另一个。','Pick a dot on the garden map and follow the lines from one thought to the next.'):jump('gallery',t('逛逛四季相册','Explore the four seasons'))}</p>
- <div class="about-links"><a href="https://github.com/${cfg.github}" target="_blank" rel="noopener">GitHub ↗</a><a href="https://latalealice.github.io/feed.xml" target="_blank" rel="noopener">RSS ${ic('rss',15)}</a>${jump('guestbook',pick('guestbook'))}</div>
+ <div class="about-links"><a href="${oldHome}">${pick("academic")} ${ic("arrow",16)}</a><a href="https://github.com/${cfg.github}" target="_blank" rel="noopener">GitHub ↗</a><a href="https://latalealice.github.io/feed.xml" target="_blank" rel="noopener">RSS ${ic('rss',15)}</a>${jump('guestbook',pick('guestbook'))}</div>
  </div>`;
 }
 function shelf(key,entries){
@@ -278,17 +269,13 @@ function shelf(key,entries){
 }
 function page(key){
  if(key==='academic')return academic();
- const match={books:['读书笔记','书评','书单'],film:['光影','影评','观影记录'],fiction:['小说','诗歌','文集','散文']};
- if(Object.hasOwn(match,key)){
-   const entries=posts.filter(p=>match[key].includes(p.category));
-   const files=key==='books'?library.slice(4):key==='fiction'?library.slice(0,4):[];
-   const collection=files.length?`<div class="narrow">${files.map(([name,path])=>`<a class="friend archive-doc" href="${esc(oldSite+path)}" target="_blank" rel="noopener"><span>${esc(name)}</span><small>PDF ↗</small></a>`).join('')}</div>`:'';
-   return pageHead(key)+(key==='books'?notesList():'')+(entries.length||!files.length?shelf(key,entries):'')+collection;
- }
+ if(key==='books')return studyRoom();
+ if(key==='fiction')return fictionShelf();
+ if(key==='film')return pageHead(key)+shelf(key,posts.filter(p=>['光影','影评','观影记录'].includes(p.category)));
  switch (key){
-   case 'posts':return pageHead(key)+'<div id="catalogue">'+catalogue()+'</div>';
-   case 'archive':return pageHead(key)+archives();
-   case 'garden':return posts.length?pageHead(key,t('每个圆点都是一篇文章。原站博文按共同标签连线，点击圆点阅读原文。','Each dot opens an article. Shared tags connect posts from the original site.'))+`<div id="map"></div>${posts.length>1?'<div class="wander">'+travel()+'</div>':''}`:pageHead(key)+empty();
+   case 'posts':return digPage(key)+'<div id="catalogue">'+catalogue()+'</div>';
+   case 'archive':return digPage(key)+'<div class="archive-home">'+jump('posts',t('全部文章','All posts'))+'</div>'+archives();
+   case 'garden':return posts.length?pageHead(key,t('点击圆点阅读文章，沿连线寻找有共同主题或人物的篇章。','Open a dot to read. Follow the lines to discover shared themes and characters.'))+`<div id="map"></div>${posts.length>1?'<div class="wander">'+travel()+'</div>':''}`:pageHead(key)+empty();
    case 'gallery':return pageHead(key)+gallery();
    case 'fragments':return pageHead(key)+'<section class="fragments">'+fragmentList()+'</section>';
    case 'friends':return pageHead(key)+`<div class="narrow">${cfg.friends.length?cfg.friends.map(x=>`<a class="friend" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.name)} ↗<p>${esc(x.note)}</p></a>`).join(''):`<p class="quiet">${t('还没有收录友链。欢迎到留言簿留下你的博客地址。','No links yet. Leave your blog in the guestbook.')}</p><div class="wander">${jump('guestbook',pick('guestbook'))}</div>`}</div>`;
@@ -311,7 +298,12 @@ function buildPage(preserve=false){
  if(activePost?.original){location.replace(activePost.original);return}
  if(section==='posts'&&!preserve){
    filters.category=filters.tag='';
-   if(['tag','category'].includes(param)&&value){try{filters[param]=decodeURIComponent(value)}catch{}}
+   if(['tag','category'].includes(param)&&value){
+    try{
+     const chosen=decodeURIComponent(value)
+     if(posts.some(p=>param==='tag'?p.tags.includes(chosen):p.category===chosen))filters[param]=chosen
+    }catch{}
+   }
  }
  document.title=section==='home'?title+' · ALICE':(activePost?.title||(Object.hasOwn(names,key)?pick(key):'404'))+' · ALICE';
  doc.lang=t('zh-CN','en');

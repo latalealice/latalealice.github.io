@@ -22,7 +22,7 @@ function menuLink(key){
  return key==='random'?button('random',pick(key),navigation(key),'entry'):`<a class="entry" href="#/${key==='home'?'':key}">${navigation(key)}</a>`
 }
 function drawHeader(){
- const primary=section==='post'?(activePost?.note?'books':'posts'):extras.includes(section)?'more':section;
+ const primary=section==='post'?(activePost?.note?'books':'posts'):section==='archive'?'posts':extras.includes(section)?'more':section;
  const nav=navKeys.map(key=>{
   if(key==='academic')return `<a class="mainlink" ${primary==="academic"?'aria-current="page"':""} href="${oldHome}">${navigation(key)}</a>`;
   const current=key===primary?'aria-current="page"':'';
@@ -41,11 +41,11 @@ function drawFooter(){
  const hidden=read('companion')==='hidden';
  $('#footer').innerHTML=`<div class="footer-inner wrap">
  <div>${logo()}<span>© ${new Date().getFullYear()} ALICE</span></div>
- <div class="footlinks"><a href="#/friends">${pick('friends')}</a><a href="#/guestbook">${pick('guestbook')}</a>
+ <div class="footlinks"><a href="${oldHome}">${pick("academic")}</a><a href="#/archive">${pick("archive")}</a><a href="#/guestbook">${pick('guestbook')}</a>
  <a href="https://latalealice.github.io/feed.xml" target="_blank" rel="noopener">RSS ${ic('rss',14)}</a><a href="https://github.com/${cfg.github}" target="_blank" rel="noopener">GitHub ↗</a>
  <button data-act="companion-toggle" class="companion-link">${hidden?t('唤回陪伴','Show companion'):t('隐藏陪伴','Hide companion')}</button>
  ${button('top',t('回到顶部','Back to top'),ic('up',20))}</div></div>
- <div class="visits">${t('此浏览器累计阅读','Reads in this browser')} · ${Number(read('visits'))||1}</div>`;
+ <div class="visits">${t('你在这台设备上的访问次数','Reads in this browser')} · ${Number(read('visits'))||1}</div>`;
 }
 function drawLight(){
  const heroEl=$('#hero');if(!heroEl)return;
@@ -64,24 +64,154 @@ function chooseScene(){
  ${button('auto',t('跟随系统时间','Follow local time'),ic('cloud',16)+' '+t('跟随系统时间','Follow local time'),'jump')}
  `,'scenes',heading);
 }
-function search(){
- if(!posts.length)return;
- const label=t('搜索花园','Search the garden');
- modal(`<h2>${label}</h2><label class="finder">${ic('search')}<input type="search" placeholder="${t('搜索标题、正文或标签…','Search titles, text or tags…')}" aria-label="${label}"></label><div class="found" aria-live="polite"></div>`,'searchbox',label);
- const input=$('input',dialog);
- function update(){
-  const key=input.value.trim().toLowerCase();
-  const hits=[...posts,...readingNotes].filter(p=>[p.title,p.text,p.category,...p.tags,p.excerpt].join(' ').toLowerCase().includes(key));
-  $('.found').innerHTML=hits.map(p=>{
-   const i=key?p.text.toLowerCase().indexOf(key):-1;
-   const start=Math.max(i-24,0);
-   const text=i<0?esc(p.excerpt):[start?'…':'',esc(p.text.slice(start,i)),'<mark>',esc(p.text.slice(i,i+key.length)),'</mark>',esc(p.text.slice(i+key.length,i+key.length+52)),'…'].join('');
-   return `<a href="${href(p)}"><strong>${esc(p.title)}</strong>${demoMark(p)}<p>${text}</p></a>`
-  }).join('')||`<p class="quiet">${t('没有找到相符的文章。','No matching entries.')}</p>`
+function search(initial=''){
+ const title=t('站内搜索','Search');
+ const scopes=[t('全部','All'),pick('posts'),pick('fiction'),pick('books')];
+ const hint=t('搜索标题、正文或标签，多词用空格隔开','Search titles, text or tags');
+ modal(`<div class="search-panel">
+   <h2>${title} <i lang="fr">Recherche</i></h2>
+   <label class="finder">${ic('search',21)}
+    <input type="search" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="search-hits" aria-label="${title}" placeholder="${hint}" maxlength="180" enterkeyhint="search" autocomplete="off" spellcheck="false">
+   </label>
+   <div class="search-tools">
+    <div role="group" aria-label="${t('搜索范围','Search in')}">${scopes.map((name,i)=>`<button type="button" data-scope="${i}" aria-pressed="${i===0}">${esc(name)}</button>`).join('')}</div>
+    <span class="search-total" role="status" aria-live="polite"></span>
+   </div>
+   <div class="found" role="listbox" aria-label="${t('搜索结果','Search results')}" id="search-hits"></div>
+   <div class="search-empty" hidden>${ic('book',29)}<strong>${t('没有找到匹配的内容','No matches found')}</strong>
+    <p>${t('试试更短的关键词，或减少搜索词。','Try a shorter phrase or fewer words.')}</p>
+    <button type="button">${t('查看全部','Show all')}</button>
+   </div>
+   <div aria-hidden="true" class="search-keys"><span>↑  ↓　${t('选择','Select')}</span><span>↵　${t('打开','Open')}</span><span>Esc　${t('关闭','Close')}</span></div>
+  </div>`,'searchbox',title);
+ const input=$('.finder input',dialog),list=$('.found',dialog),empty=$('.search-empty',dialog);
+ const buttons=$$('[data-scope]',dialog);
+ const cache=search.textCache??=new WeakMap();
+ // Normalise PDF line breaks once, retaining physical page boundaries.
+ const tidy=s=>String(s||'').normalize('NFC').replace(/[Ａ-Ｚａ-ｚ０-９ﬀ-ﬆ]/g,c=>c.normalize('NFKC')).replace(/[\u00ad\u200b\ufeff]/g,'')
+   .replace(/(\p{Script=Han})\s+(?=\p{Script=Han})/gu,'$1').replace(/\s+/g,' ').trim();
+ const fold=s=>tidy(s).toLowerCase();
+ function pages(item,pdf){
+  if(!cache.has(item)){
+   let body=item.text||'';
+   if(!pdf)body=body.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/<\/?pre>|\*{2}/gi,' ');
+   cache.set(item,body.split('\f').map(raw=>{const text=tidy(raw);return {text,lower:text.toLowerCase()}}));
+  }
+  return cache.get(item)
  }
- input.oninput=update;input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('.found a')?.click()};
- input.focus();update();
+ const labels={
+  fiction:t('小说','Fiction'),notes:t('笔记','Notes'),
+  exercises:t('习题解','Solutions'),paper:t('论文','Paper')
+ };
+ function record(item,pdf){
+  const scope=pdf?(item.kind==='fiction'?2:3):item.note?3:1;
+  const subject=pdf?t(item.subject,item.subjectEn||item.subject):category(item.category);
+  const kind=pdf?labels[item.kind]:item.note?t('学习笔记','Study notes'):t('文章','Article');
+  const meta=uniq([kind,subject,(!pdf&&simpleDate(item)),pdf&&'PDF'].filter(Boolean));
+  const aliases=uniq([item.short,...(item.aliases||[]),...(item.tags||[]),item.subject,item.subjectEn,item.date,item.category,scopes[scope],pdf&&'PDF'].filter(Boolean));
+  return {item,pdf,scope,meta,aliases,main:fold(item.title),extra:[...meta,...aliases].map(fold).join(' ')}
+ }
+ const records=[...[...posts,...readingNotes].sort((a,b)=>b.date.localeCompare(a.date)).map(p=>record(p,false)),...volumes.map(p=>record(p,true))];
+ let scope=0,selected=-1,composing=false,results=[];
+ function match(r,terms){
+  let score=0;
+  const needed=[];
+  for(const term of terms){
+   if(r.main.includes(term))score+=r.main===term?200:60;
+   else if(r.extra.includes(term))score+=30;
+   else needed.push(term);
+  }
+  if(!needed.length)return {r,score:score+100};
+  // Each word must be present in this document. Prefer the first page
+  // with all missing terms, or the page matching the most of them.
+  const doc=pages(r.item,r.pdf),found=new Set();
+  let best=0,page=0,pos=0;
+  for(let i=0;i<doc.length;i++){
+   let count=0,first=Infinity;
+   for(const word of needed){
+    const at=doc[i].lower.indexOf(word);
+    if(at<0)continue;
+    count++;found.add(word);
+    first=Math.min(at,first);
+   }
+   if(count>best){best=count;page=i;pos=first}
+   if(best===needed.length)break;
+  }
+  if(found.size===needed.length)return {r,score:score+best,page,pos}
+ }
+ function row(hit,i,terms,highlight){
+  const {r,page,pos}=hit,{item,pdf,meta}=r;
+  const pageHit=page!==undefined;
+  const url=pdf?item.url+(pageHit?'#page='+(page+1):''):href(item);
+  const attrs=pdf?' target="_blank" rel="noopener noreferrer"':'';
+  const detail=meta.slice();
+  if(pdf&&pageHit)detail.push(t('第 '+(page+1)+' 页','p. '+(page+1)));
+  else if(pdf&&item.pageCount)detail.push(t(item.pageCount+' 页',item.pageCount+' pp.'));
+  const hidden=terms.filter(k=>!r.main.includes(k)&&!meta.some(m=>fold(m).includes(k))&&r.extra.includes(k));
+  const extras=uniq(hidden.map(k=>r.aliases.find(a=>fold(a).includes(k))).filter(Boolean));
+  let excerpt='';
+  if(pageHit){
+   const sample=pages(item,pdf)[page].text;
+   const from=Math.max(0,pos-23),to=pos+Math.max(54,...terms.map(k=>k.length));
+   excerpt=(from?'…':'')+sample.slice(from,to)+(to<sample.length?'…':'');
+  }
+  const subtitle=[...extras,excerpt].filter(Boolean).join('　·　');
+  return `<a href="${esc(url)}"${attrs} id="search-hit-${i}" role="option" aria-selected="false" tabindex="-1">
+    <span class="search-kind">${detail.map(highlight).join(' <b>·</b> ')}</span>
+    <strong>${highlight(item.title)}</strong>${subtitle?'<p>'+highlight(subtitle)+'</p>':''}
+    ${ic('arrow',18)}${pdf?'<span class="sr-only">'+t('在新标签页打开 PDF','Open PDF in a new tab')+'</span>':''}
+   </a>`
+ }
+ function select(i){
+  results[selected]?.setAttribute('aria-selected','false');
+  selected=i;
+  const a=results[i];
+  if(!a){input.removeAttribute('aria-activedescendant');return}
+  a.setAttribute('aria-selected','true');input.setAttribute('aria-activedescendant',a.id);
+  a.scrollIntoView({block:'nearest'});
+ }
+ function update(){
+  const raw=input.value.normalize('NFC').trim().toLowerCase();
+  const terms=uniq(raw.split(/[\s,，、]+/).map(k=>fold(k.replace(/^[《「#]|[》」]$/g,''))).filter(Boolean));
+  const tokens=terms.slice().sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  const pattern=tokens.length?new RegExp(tokens.join('|'),'giu'):null;
+  function highlight(value){
+   const text=tidy(value);
+   if(!pattern)return esc(text);
+   let start=0,html='';
+   for(const m of text.matchAll(pattern)){
+    html+=esc(text.slice(start,m.index))+'<mark>'+esc(m[0])+'</mark>';start=m.index+m[0].length;
+   }
+   return html+esc(text.slice(start))
+  }
+  const hits=records.filter(r=>!scope||r.scope===scope||
+    (scope===2&&r.item.tags?.includes('追忆似水年华'))||
+    (scope===3&&r.item.category==='学习笔记')
+  ).map(r=>match(r,terms)).filter(Boolean).sort((a,b)=>b.score-a.score);
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===scope));
+  $('.search-total',dialog).textContent=t(hits.length+' 项',hits.length+(hits.length===1?' result':' results'));
+  list.innerHTML=hits.map((hit,i)=>row(hit,i,terms,highlight)).join('');
+  empty.hidden=!!hits.length;list.hidden=!hits.length;
+  list.scrollTop=0;results=$$('a',list);select(-1);
+ }
+ input.oncompositionstart=()=>{composing=true};
+ input.oncompositionend=()=>{composing=false;update()};
+ input.oninput=e=>{if(!e.isComposing&&!composing)update()};
+ input.onkeydown=e=>{
+  if(e.isComposing||composing||e.keyCode===229||!results.length)return;
+  if(e.key==='Enter'){e.preventDefault();results[Math.max(selected,0)].click()}
+  if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+   e.preventDefault();
+   const at=selected<0?(e.key==='ArrowUp'?0:-1):selected;
+   select((at+(e.key==='ArrowDown'?1:-1)+results.length)%results.length);
+  }
+ };
+ buttons.forEach((b,i)=>b.onclick=()=>{scope=i;update();input.focus()});
+ $('button',empty).onclick=()=>{scope=0;input.value='';update();input.focus()};
+ input.value=typeof initial==='string'?initial:'';
+ update();input.focus();
 }
+
 function updateCompanion(){
  const host=$('#companion');
  host.hidden=read('companion')==='hidden';
@@ -172,8 +302,10 @@ function handleAction(btn){
   case 'smaller':case 'larger':readingSize=Math.max(15,Math.min(25,readingSize+(act==='larger'?1:-1)));doc.style.setProperty('--reading',readingSize+'px');save('size',readingSize);for(const e of $$('.reading-tools [role=status]'))e.textContent=readingSize+' px';onScroll();break;
   case 'filter':
    if(kind==='category')filters.tag='';
+   if(!["tag","category"].includes(kind))break;
    filters[kind]=filters[kind]===name?'':name;
-   $('#catalogue').innerHTML=catalogue();break;
+   $('#catalogue').innerHTML=catalogue();
+   $$('#catalogue [data-kind]').find(x=>x.dataset.kind===kind&&x.dataset.name===name)?.focus({preventScroll:true});break;
   case 'companion':companion();break;
   case 'companion-toggle':save('companion',read('companion')==='hidden'?'show':'hidden');updateCompanion();drawFooter();break;
   case 'play':if(audio.paused)playTrack(chosenTrack);else audio.pause();break;
