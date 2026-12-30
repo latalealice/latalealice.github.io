@@ -1,0 +1,119 @@
+---
+layout: none
+permalink: /feed.xml
+sitemap: false
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh-CN">
+  <id>https://latalealice.github.io/feed.xml</id>
+  <title>À la recherche du temps perdu · ALICE</title>
+  <subtitle>ALICE 的个人博客《追忆似水年华》。从校园故事和故乡随笔读起，走进四卷小说、数学与物理笔记和机器学习手记。</subtitle>
+  <author><name>ALICE</name><uri>https://latalealice.github.io/</uri></author>
+  <link rel="self" href="https://latalealice.github.io/feed.xml" type="application/atom+xml"/>
+  <link rel="alternate" href="https://latalealice.github.io/" type="text/html"/>
+  <updated>{{ site.time | date_to_xmlschema }}</updated>
+{% assign entries = site.posts | concat: site.publications | sort: 'date' | reverse %}
+{% for item in entries %}
+{% case item.alice_entry %}
+{% when '/post/archive-2026-01-20' %}
+  <entry xml:lang="zh-CN">
+    <id>https://latalealice.github.io/posts/blog-post-4</id>
+    <title>叙事逻辑与人类行为建模研究01</title>
+    <link rel="alternate" type="text/html" href="https://latalealice.github.io/posts/2026-01-20-blog-post-3/"/>
+    <published>2026-01-20T00:00:00-08:00</published>
+    <updated>2026-01-20T00:00:00-08:00</updated>
+    <category term="故事"/>
+    <category term="有栖"/>
+    <category term="实验室"/>
+    <summary type="text">从源西学院毕业后，有栖在一家纳米材料所做测试员。一件令他困惑的事，让他重新讲起第一次走进实验室的那天。</summary>
+  </entry>
+{% when '/post/note-pytorch' %}
+  <entry xml:lang="zh-CN">
+    <id>https://latalealice.github.io/publication/2025-04-13-Pytorch</id>
+    <title>Machine Learning With Pytorch</title>
+    <link rel="alternate" type="text/html" href="https://latalealice.github.io/publication/2025-04-13-Pytorch"/>
+    <published>2025-04-13T00:00:00+08:00</published>
+    <updated>2025-05-10T00:00:00+08:00</updated>
+    <category term="学习笔记"/>
+    <category term="机器学习"/>
+    <category term="Python"/>
+    <category term="PyTorch"/>
+    <category term="CUDA"/>
+    <summary type="text">记录 Windows 下的 PyTorch 环境配置过程，从 CUDA 和 Anaconda 的安装，到在 PyCharm 中选用对应的 Python 环境。</summary>
+  </entry>
+{% when '/post/archive-2024-10-26' %}
+  <entry xml:lang="en">
+    <id>https://latalealice.github.io/posts/blog-post-3</id>
+    <title>A Brief Introduction of Machine Learning</title>
+    <link rel="alternate" type="text/html" href="https://latalealice.github.io/posts/2024-10-26-blog-post-3/"/>
+    <published>2024-10-26T00:00:00-07:00</published>
+    <updated>2024-10-26T00:00:00-07:00</updated>
+    <category term="学习笔记"/>
+    <category term="机器学习"/>
+    <category term="监督学习"/>
+    <category term="无监督学习"/>
+    <summary type="text">An introduction to supervised and unsupervised learning, with examples of regression, classification and the patterns a model can find in unlabelled data.</summary>
+  </entry>
+{% when '/post/note-python' %}
+  <entry xml:lang="zh-CN">
+    <id>https://latalealice.github.io/publication/2024-10-26-ML</id>
+    <title>Introduction to Machine Learning With Python</title>
+    <link rel="alternate" type="text/html" href="https://latalealice.github.io/publication/2024-10-26-ML"/>
+    <published>2024-10-26T00:00:00+08:00</published>
+    <updated>2024-10-26T00:00:00+08:00</updated>
+    <category term="学习笔记"/>
+    <category term="机器学习"/>
+    <category term="Python"/>
+    <category term="Anaconda"/>
+    <summary type="text">开始用 Python 学习机器学习之前，先准备好 Python、PyCharm 和 Anaconda，再安装 NumPy、pandas 和书中示例使用的 mglearn。</summary>
+  </entry>
+{% when '/post/archive-2017-09-04' %}
+  <entry xml:lang="zh-CN">
+    <id>https://latalealice.github.io/posts/blog-post-2</id>
+    <title>序章后的突如其来</title>
+    <link rel="alternate" type="text/html" href="https://latalealice.github.io/posts/2017-09-04-blog-post-2/"/>
+    <published>2017-09-04T00:00:00-07:00</published>
+    <updated>2017-09-04T00:00:00-07:00</updated>
+    <category term="故事"/>
+    <category term="追忆似水年华"/>
+    <category term="校园"/>
+    <category term="有栖"/>
+    <summary type="text">从校园里一句带着挖苦的问候，到下午独自走向海边，有栖想躲开喧闹，却又听见有人叫他的名字。</summary>
+  </entry>
+{% when '/post/archive-2017-08-31' %}
+  <entry xml:lang="zh-CN">
+    <id>https://latalealice.github.io/posts/blog-post-1</id>
+    <title>懊悔总是在事后</title>
+    <link rel="alternate" type="text/html" href="https://latalealice.github.io/posts/2017-08-31-blog-post-1/"/>
+    <published>2017-08-31T00:00:00-07:00</published>
+    <updated>2017-08-31T00:00:00-07:00</updated>
+    <category term="故事"/>
+    <category term="追忆似水年华"/>
+    <category term="校园"/>
+    <category term="有栖"/>
+    <summary type="text">升入高中的第一天，有栖沿着熟悉的坡道走向公交站。他原本打算独自度过高中生活，没想到第一天就遇见了秭雪。</summary>
+  </entry>
+{% when '/post/archive-2017-06-30' %}
+  <entry xml:lang="zh-CN">
+    <id>https://latalealice.github.io/posts/blog-post-0</id>
+    <title>写在前面的话</title>
+    <link rel="alternate" type="text/html" href="https://latalealice.github.io/posts/2017-06-30-blog-post-0/"/>
+    <published>2017-06-30T00:00:00-07:00</published>
+    <updated>2017-06-30T00:00:00-07:00</updated>
+    <category term="随笔"/>
+    <category term="追忆似水年华"/>
+    <category term="故乡"/>
+    <summary type="text">从中学时的同窗旧事，到临近除夕时邻里的一场告别，写下记忆中那些渐渐远去的人。</summary>
+  </entry>
+{% else %}
+  <entry>
+    <id>{{ item.id | absolute_url | xml_escape }}</id>
+    <title>{{ item.title | xml_escape }}</title>
+    <link rel="alternate" type="text/html" href="{{ item.url | absolute_url | xml_escape }}"/>
+    <published>{{ item.date | date_to_xmlschema }}</published>
+    <updated>{{ item.last_modified_at | default: item.date | date_to_xmlschema }}</updated>
+    <summary type="text">{{ item.excerpt | default: item.content | strip_html | normalize_whitespace | truncate: 200 | xml_escape }}</summary>
+  </entry>
+{% endcase %}
+{% endfor %}
+</feed>
