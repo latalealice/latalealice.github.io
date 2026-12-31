@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; frame-src 'self'; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>ALICE · 网页写作室</title>
 <link rel="icon" href="/alice-classic/assets/monogram.svg">
 <link rel="stylesheet" href="/alice-classic/fonts/fonts.css">
@@ -13,7 +13,10 @@
 <link rel="stylesheet" href="./discuss.css">
 <script defer src="/alice-classic/writing.js?v=studio-aeb6695d4"></script>
 <script defer src="./stats.js"></script>
-<script type="module" src="./studio.js"></script>
+<link rel="stylesheet" href="/studio/settings7.css?v=personal-4e56066bcf84">
+<script defer src="/alice-classic/state7.js?v=personal-4e56066bcf84"></script>
+<script defer src="/studio/settings7.js?v=personal-4e56066bcf84"></script>
+<script type="module" src="./studio.js?v=personal-4e56066bcf84"></script>
 </head>
 <body>
 <aside id="side"></aside>

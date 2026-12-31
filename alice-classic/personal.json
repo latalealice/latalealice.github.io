@@ -1,0 +1,60 @@
+{
+  "format": "alice.personal-settings",
+  "version": 1,
+  "prefs": {
+    "nickname": "ALICE",
+    "bio": "我把读过的书、写下的故事，和一些舍不得忘记的小事，收在这座花园里。",
+    "avatar": "",
+    "tracks": [
+      {
+        "name": "Reflets sur l’eau",
+        "description": "钢琴与大提琴",
+        "en": "Piano & cello",
+        "src": "/alice-classic/assets/reflets.mp3"
+      },
+      {
+        "name": "En terrasse",
+        "description": "午后爵士",
+        "en": "Acoustic jazz",
+        "src": "/alice-classic/assets/terrasse.mp3"
+      }
+    ],
+    "backgrounds": {
+      "spring": "",
+      "summer": "",
+      "autumn": "",
+      "winter": ""
+    },
+    "title": "À la recherche du temps perdu",
+    "subtitle": "追忆似水年华",
+    "quotes": {
+      "spring": "花开时，连旧日的信纸也有了香气。",
+      "summer": "水面留住的光，比一个夏天更长。",
+      "autumn": "风翻过一页，落叶便有了去处。",
+      "winter": "记忆是时间开出的花。"
+    },
+    "font": "serif",
+    "accent": "#783d45",
+    "theme": "light",
+    "companion": true,
+    "face": "",
+    "minutes": 30,
+    "reminder": "读了半小时，抬头看看远处吧。",
+    "homepage": "https://github.com/latalealice",
+    "email": "",
+    "friends": [],
+    "notes": [
+      {
+        "date": "2026-06-07",
+        "title": "六月，写到第三节",
+        "text": "五月中旬到六月初，《在桥边》的第一章添了一个新人物，名叫萧笙尤。第二节《消无栖愁》也在这段时间收了尾。\n\n六月七日的日记只有一行。那一天又写了约一千四百字，故事走进第三节《幽兰笙生》。"
+      }
+    ],
+    "years": {
+      "2017": "从故乡的回忆写起。夏天快结束时，有栖走进了故事。",
+      "2024": "从一篇机器学习导读出发，翻到 Python 笔记。",
+      "2025": "书房里添了一份 PyTorch 笔记，从准备环境开始。",
+      "2026": "从源西学院的实验室，到《在桥边》里的早读课，两个故事在校园里相遇。"
+    }
+  }
+}

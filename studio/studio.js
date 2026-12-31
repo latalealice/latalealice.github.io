@@ -3,15 +3,15 @@ window.ALICE_PUBLIC_POSTS=[...(window.ALICE_WRITING||[]).map(p=>({...p,cover:'/a
 import {icon,escape as e,btn,api,$,$$,art,toast,readURL,dialog} from './icons.js'
 import {openEditor} from './editor.js'
 import {mountDiscuss} from './discuss.js'
-const nav={write:['pen','写文章'],drafts:['drafts','我的稿件'],comments:['comments','评论与回复'],stats:['stats','访问统计']}
+const nav={write:['pen','写文章'],drafts:['drafts','我的稿件'],comments:['comments','评论与回复'],stats:['stats','访问统计'],settings:['tune','网站设置']}
 const main=$('#main'),head=$('#header')
 let editor,state,page,days=7,serial=0,filter='all',needle='',lastHash='',busy=false
 function sidebar(){
  $('#side').innerHTML=`<div class="brand"><span>A</span><div><strong>ALICE</strong><small>个人写作室</small></div></div>
- <nav>${Object.entries(nav).map(([id,[ic,label]])=>`<a href="#${id}" data-tab="${id}">${icon(ic)}${label}${id==='drafts'?'<small id="tally"></small>':''}</a>`).join('')}</nav>
+ <nav>${Object.entries(nav).map(([id,[ic,label]])=>`<a href="#${id}" data-tab="${id}">${ic==='tune'?window.sevenIcon('tune',19):icon(ic)}${label}${id==='drafts'?'<small id="tally"></small>':''}</a>`).join('')}</nav>
  <div class="sidefoot"><a class="visit" href="/" target="_blank" rel="noopener">${icon('book')}打开博客 ${icon('external')}</a>
  <div class="signature"><img alt="" src="${art('summer',true)}"><i>À la recherche<br>du temps perdu</i></div>
- <div class="local"><i></i>浏览器本地存储 <small>V</small></div></div>`
+ <div class="local"><i></i>浏览器本地存储 <small>VII</small></div></div>`
 }
 function titlebar(){
  const actions=page==='write'?btn('save','save','保存','flat')+btn('preview','eye','预览')+btn('publish','send','试发布','primary'):
@@ -39,6 +39,7 @@ async function route(){
  if($('#overlay').open)$('#overlay').close()
  try{
   if(editor?.dirty())await editor.flush()
+  await window.AliceSettings.flush()
   if(serial===current&&hash!==location.hash)history.replaceState(null,'',hash||location.pathname)
   const next=await api('list')
   if(serial!==current)return
@@ -51,9 +52,15 @@ async function route(){
   }
   if(serial!==current)return
   editor?.dispose();editor=null
+  window.AliceSettings.dispose()
+  document.body.classList.toggle('configuring',nextPage==='settings')
   page=nextPage;state=next;lastHash=hash
   document.title=nav[page][1]+' · ALICE 写作室'
   titlebar();main.innerHTML='';window.scrollTo(0,0)
+  if(page==='settings'){
+   await window.AliceSettings.mount({main,head,toast,dialog,btn,escape:e,group:id,isCurrent:()=>serial===current})
+   return
+  }
   if(key==='trial'){await showTrial(id,main,head);return}
   if(page==='write'){
    if(initial)replace('write/'+initial.id)
